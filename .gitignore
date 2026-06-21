@@ -1,0 +1,24 @@
+# macOS
+.DS_Store
+
+# Secrets — never commit
+.env
+*.p8
+
+# Local Claude Code tooling / installed skills (contain org-internal credentials) — keep local only
+.claude/
+
+# Xcode / build
+build/
+build-sim/
+DerivedData/
+*.xcarchive
+/tmp/
+ExportOptions.plist
+
+# XcodeGen output (regenerated from project.yml)
+SpinningWheel.xcodeproj/
+
+# Swift Package Manager
+.swiftpm/
+.build/
