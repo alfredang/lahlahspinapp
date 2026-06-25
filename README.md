@@ -9,6 +9,15 @@ music, and rising balloons & confetti.
 ![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?logo=swift&logoColor=white)
 ![Xcode](https://img.shields.io/badge/Xcode-26-147EFB?logo=xcode&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-green)
+[![App Store](https://img.shields.io/badge/App%20Store-Download-0D96F6?logo=apple&logoColor=white)](https://apps.apple.com/us/app/spin-wheel-fun/id6782566345)
+
+<p align="center">
+  <a href="https://apps.apple.com/us/app/spin-wheel-fun/id6782566345">
+    <img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" alt="Download on the App Store" height="56" />
+  </a>
+</p>
+
+> 📲 **[Download Spin Wheel Fun on the App Store →](https://apps.apple.com/us/app/spin-wheel-fun/id6782566345)** — now live and approved!
 
 <p align="center">
   <img src="screenshots/01-wheel.png" width="240" alt="Spin wheel home screen" />

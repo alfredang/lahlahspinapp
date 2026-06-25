@@ -31,7 +31,7 @@ struct WheelView: View {
             }
 
             if showCelebration {
-                BalloonsView(balloons: store.balloonsEnabled, confetti: true)
+                BalloonsView(balloons: store.balloonsEnabled, confetti: store.balloonsEnabled)
                     .ignoresSafeArea()
                     .transition(.opacity)
             }
