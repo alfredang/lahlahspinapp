@@ -26,7 +26,7 @@ struct AboutView: View {
                         HStack(spacing: 12) {
                             Image(systemName: "circle.hexagongrid.fill")
                                 .font(.system(size: 34))
-                                .foregroundStyle(Theme.highlight)
+                                .foregroundStyle(Theme.accent)
                             Text("LahLah Spin")
                                 .font(.title3.bold())
                                 .foregroundStyle(Theme.ink)
@@ -48,19 +48,19 @@ struct AboutView: View {
                         Divider().overlay(Theme.cardStroke)
                         Link(destination: developerURL) {
                             Label("tertiaryinfotech.com", systemImage: "globe")
-                                .foregroundStyle(Theme.highlight)
+                                .foregroundStyle(Theme.accent)
                         }
                         .padding(.vertical, 14)
                         Divider().overlay(Theme.cardStroke)
                         Link(destination: privacyURL) {
                             Label("Privacy Policy", systemImage: "hand.raised.fill")
-                                .foregroundStyle(Theme.highlight)
+                                .foregroundStyle(Theme.accent)
                         }
                         .padding(.vertical, 14)
                         Divider().overlay(Theme.cardStroke)
                         Link(destination: termsURL) {
                             Label("Terms of Use", systemImage: "doc.text.fill")
-                                .foregroundStyle(Theme.highlight)
+                                .foregroundStyle(Theme.accent)
                         }
                         .padding(.vertical, 14)
                     }

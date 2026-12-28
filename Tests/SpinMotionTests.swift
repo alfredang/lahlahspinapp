@@ -54,10 +54,28 @@ final class SpinMotionTests: XCTestCase {
         XCTAssertEqual(try AVAudioPlayer(data: data).duration, SpinMotion.duration, accuracy: 0.01)
     }
 
+    /// Silent mode mutes the .ambient category: a phone on silent spun without a sound (1.2 build 4).
+    @MainActor
+    func testSpinIsHeardInSilentMode() throws {
+        SoundManager.shared.startSpin(tickTimes: [0.1, 0.5])
+        XCTAssertEqual(AVAudioSession.sharedInstance().category, .playback)
+        XCTAssertTrue(AVAudioSession.sharedInstance().categoryOptions.contains(.mixWithOthers))
+        XCTAssertTrue(try XCTUnwrap(SoundManager.shared.spinPlayer).isPlaying)
+        SoundManager.shared.stopSpin()
+    }
+
     func testBundledSoundsAreThere() throws {
         for name in ["tick", "whoosh", "stop", "win"] {
             let url = try XCTUnwrap(Bundle.main.url(forResource: name, withExtension: "wav"), name)
             XCTAssertGreaterThan(SpinTrack.samples(fromWAV: try Data(contentsOf: url)).count, 1_000, name)
+        }
+    }
+
+    /// Touching segments never share a color, including the last one and the first.
+    func testNeighborSegmentsDiffer() {
+        for n in 2...WheelStore.maxLabels {
+            let fills = (0..<n).map { Theme.segment($0, of: n).fill }
+            for i in 0..<n { XCTAssertNotEqual(fills[i], fills[(i + 1) % n], "\(n) choices, segment \(i)") }
         }
     }
 }

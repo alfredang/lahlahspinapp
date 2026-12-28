@@ -29,7 +29,7 @@ private struct Balloon: View {
     let size: CGSize
     @State private var rise = false
 
-    private var palette: [Color] { Theme.wheelColors }
+    private var palette: [Color] { Theme.partyColors }
     private var color: Color { palette[index % palette.count] }
     private var startX: CGFloat {
         let frac = CGFloat((index * 53) % 100) / 100.0
@@ -71,7 +71,7 @@ private struct ConfettiPiece: View {
     let size: CGSize
     @State private var fall = false
 
-    private var color: Color { Theme.wheelColors[index % Theme.wheelColors.count] }
+    private var color: Color { Theme.partyColors[index % Theme.partyColors.count] }
     private var startX: CGFloat { CGFloat((index * 71) % 100) / 100.0 * size.width }
     private var delay: Double { Double(index) * 0.03 }
     private var spin: Double { Double((index * 47) % 360) }

@@ -6,7 +6,7 @@ import UIKit
 final class SoundManager {
     static let shared = SoundManager()
 
-    private var spinPlayer: AVAudioPlayer?
+    private(set) var spinPlayer: AVAudioPlayer?
     private var stopPlayer: AVAudioPlayer?
     private var winPlayer: AVAudioPlayer?
 
@@ -14,7 +14,9 @@ final class SoundManager {
     private let whoosh = SoundManager.samples(named: "whoosh")
 
     private init() {
-        try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default, options: [.mixWithOthers])
+        // .playback is heard in silent mode too (.ambient is not). The app's own switches turn the
+        // sounds off, and music from other apps keeps playing.
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
         stopPlayer = makePlayer(named: "stop")
         winPlayer = makePlayer(named: "win")

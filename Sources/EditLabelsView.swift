@@ -22,13 +22,13 @@ struct EditLabelsView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
                         .fontWeight(.semibold)
-                        .tint(Theme.highlight)
+                        .tint(Theme.accent)
                 }
             }
-            .toolbarBackground(Theme.bgTop, for: .navigationBar)
+            .toolbarBackground(Theme.background, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.light)
     }
 
     private var addRow: some View {
@@ -41,10 +41,11 @@ struct EditLabelsView: View {
                     .onSubmit(add)
                     .padding(.vertical, 12).padding(.horizontal, 14)
                     .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.cardStroke, lineWidth: 1))
                 Button(action: add) {
                     Image(systemName: "plus.circle.fill")
                         .font(.system(size: 34))
-                        .foregroundStyle(store.canAddMore ? Theme.secondary : Theme.mutedInk)
+                        .foregroundStyle(store.canAddMore ? Theme.accent : Theme.mutedInk)
                 }
                 .disabled(!store.canAddMore || newLabel.trimmingCharacters(in: .whitespaces).isEmpty)
             }
@@ -65,7 +66,7 @@ struct EditLabelsView: View {
             ForEach(Array(store.labels.enumerated()), id: \.offset) { index, label in
                 HStack(spacing: 12) {
                     Circle()
-                        .fill(store.color(for: index))
+                        .fill(store.segment(for: index).fill)
                         .frame(width: 18, height: 18)
                     TextField("Label", text: Binding(
                         get: { store.labels.indices.contains(index) ? store.labels[index] : "" },

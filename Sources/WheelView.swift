@@ -56,23 +56,22 @@ struct WheelView: View {
     // MARK: - Sections
 
     private var header: some View {
-        VStack(spacing: 4) {
-            Text("LahLah Spin")
-                .font(.system(size: 30, weight: .heavy, design: .rounded))
-                .foregroundStyle(Theme.ink)
-            Text("Add your choices, then give it a spin!")
-                .font(.subheadline)
-                .foregroundStyle(Theme.mutedInk)
-        }
-        .padding(.top, 8)
+        Text("Add your choices, then give it a spin!")
+            .font(.subheadline)
+            .foregroundStyle(Theme.mutedInk)
+            .padding(.top, 12)
     }
 
     private var wheelArea: some View {
         // A single square frame shared by the dial and the pointer so they always
         // align on the same center, regardless of device width.
         ZStack(alignment: .top) {
-            WheelDial(labels: store.labels, colorFor: store.color(for:))
+            WheelDial(labels: store.labels, segmentFor: store.segment(for:))
                 .rotationEffect(.degrees(rotation))
+                .background(
+                    // The wheel's shadow stays still while the wheel turns.
+                    Circle().fill(Theme.background).shadow(color: .black.opacity(0.22), radius: 16, y: 8)
+                )
                 .overlay {
                     // Outside the rotation, so the button stays upright while the wheel turns.
                     SpinButton(diameter: wheelSize * 0.28, isSpinning: isSpinning,
@@ -81,10 +80,10 @@ struct WheelView: View {
 
             // Pointer at top center, pointing down into the wheel.
             Pointer()
-                .fill(Theme.highlight)
+                .fill(Theme.ember)
                 .frame(width: 36, height: 42)
                 .overlay(Pointer().stroke(.white, lineWidth: 2))
-                .shadow(color: .black.opacity(0.4), radius: 3, y: 2)
+                .shadow(color: .black.opacity(0.3), radius: 3, y: 2)
                 .offset(y: -10)
         }
         .frame(width: wheelSize, height: wheelSize)
@@ -188,7 +187,7 @@ struct WheelView: View {
             }
             .padding(.vertical, 6)
         }
-        .tint(Theme.secondary)
+        .tint(Theme.ember)
         .foregroundStyle(Theme.ink)
         .appCard(padding: 16)
     }

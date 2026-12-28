@@ -88,7 +88,7 @@ enum SpinTrack {
         }
         for time in tickTimes {
             // Fast clicks are softer, so they purr; the last slow ones stand out.
-            let gain = Float(0.85 - 0.45 * SpinMotion.relativeSpeed(at: time))
+            let gain = Float(1.0 - 0.4 * SpinMotion.relativeSpeed(at: time))
             let start = Int(time * Double(sampleRate))
             for (offset, sample) in tick.enumerated() where start + offset < count {
                 mixed[start + offset] += Float(sample) * gain

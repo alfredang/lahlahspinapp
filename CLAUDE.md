@@ -40,6 +40,10 @@ After regenerating sounds, copy the WAV files to the Android repo's `app/src/mai
 
 `WheelStore` owns the labels, the removed winners and the three toggles, saved in `UserDefaults` under `wheel.*` keys. UI tests set a known state by passing those keys as launch arguments.
 
+## Colors
+
+LahLah Ember, the palette all LahLah apps share, only through `Theme` (iOS) and `ui/theme/Theme.kt` (Android). Text on ember is dark ink, never white; `accent` is the deeper ember for text and links. The app is always light. `Theme.segment(_:of:)` picks a segment's fill with its text color and keeps the last segment different from the first.
+
 ## Launch hooks
 
 Environment variables for screenshots and tests: `SCREENSHOT_TAB=0|1|2` opens a tab, `SCREENSHOT_DEMO=win` shows the winner state. With `simctl launch`, prefix them with `SIMCTL_CHILD_`.

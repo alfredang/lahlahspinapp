@@ -19,7 +19,6 @@ struct MainTabView: View {
                 .tabItem { Label("About", systemImage: "info.circle.fill") }
                 .tag(2)
         }
-        .tint(Theme.highlight)
-        .preferredColorScheme(.dark)
+        .tint(Theme.accent)
     }
 }

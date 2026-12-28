@@ -83,8 +83,8 @@ final class WheelStore: ObservableObject {
         }
     }
 
-    func color(for index: Int) -> Color {
-        Theme.wheelColors[index % Theme.wheelColors.count]
+    func segment(for index: Int) -> Theme.Segment {
+        Theme.segment(index, of: labels.count)
     }
 
     private func persistLabels() {

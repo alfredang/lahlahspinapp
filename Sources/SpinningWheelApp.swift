@@ -8,7 +8,7 @@ struct SpinningWheelApp: App {
         WindowGroup {
             MainTabView()
                 .environmentObject(store)
-                .preferredColorScheme(.dark)
+                .preferredColorScheme(.light)
         }
     }
 }

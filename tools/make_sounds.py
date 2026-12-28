@@ -39,8 +39,8 @@ def make_tick(path):
     samples = []
     for i in range(int(SR * 0.05)):
         t = i / SR
-        s = 0.60 * math.sin(2 * math.pi * 920 * t) * math.exp(-t / 0.009)
-        s += 0.30 * math.sin(2 * math.pi * 2310 * t) * math.exp(-t / 0.004)
+        s = 0.60 * math.sin(2 * math.pi * 920 * t) * math.exp(-t / 0.014)
+        s += 0.30 * math.sin(2 * math.pi * 2310 * t) * math.exp(-t / 0.006)
         s += 0.12 * math.sin(2 * math.pi * 4150 * t) * math.exp(-t / 0.002)
         s += 0.18 * rng.uniform(-1, 1) * math.exp(-t / 0.0012)
         samples.append(s * min(1.0, t / 0.0004))
@@ -76,7 +76,8 @@ def make_stop(path):
     buf = buf[:int(SR * 0.9)]
     for i in range(fade):
         buf[-1 - i] *= i / fade
-    write_wav(path, buf)
+    peak = max(abs(x) for x in buf)
+    write_wav(path, [0.92 * x / peak for x in buf])
 
 
 def tone(freq, dur, vol=0.5, attack=0.005, decay=0.25):

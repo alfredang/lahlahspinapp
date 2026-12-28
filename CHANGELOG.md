@@ -2,7 +2,15 @@
 
 All notable changes to LahLah Spin (iOS) are documented here.
 
-## [1.2] - 2026-12-28 - build 4
+## [1.2.1] - 2026-12-29 - build 5
+
+- New look in the LahLah Ember colors: warm paper, white cards and an ember wheel, like the other LahLah apps.
+- The title at the top of the wheel screen is gone, so the wheel sits higher.
+- The button now sits exactly in the center of the wheel.
+- The wheel is heard even when the phone is in silent mode. Turn it off with the Spinning sound and Celebration music switches.
+- Fuller, louder clicks and stopping bell.
+
+## [1.2] - 2026-12-28 - build 4 (never submitted, replaced by 1.2.1)
 
 - Press the new 3D button in the middle of the wheel to spin. It replaces the SPIN bar below the wheel.
 - New spinning sound: a click for every peg that passes the pointer, slowing down with the wheel.

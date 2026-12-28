@@ -37,7 +37,7 @@ spin picks someone else, and restore removed winners with one tap.
 - 🔊 **Spinning sound** — a click for every peg that passes the pointer, slowing down with the wheel, then a soft knock and bell as it stops (toggleable).
 - 🎉 **Celebration music** — a cheerful jingle plays on the win (toggleable).
 - 🎈 **Balloons & confetti** — a festive overlay erupts when a winner is picked (toggleable).
-- 🌈 **Colorful & delightful** — a vivid violet theme with eight rotating segment colors.
+- 🌈 **LahLah Ember look** — warm paper, white cards and an ember wheel with eight segment colors, shared with the other LahLah apps.
 - 💬 **Feedback tab** — send a message straight to the team via WhatsApp.
 - ℹ️ **About tab** — app info, developer, and version.
 

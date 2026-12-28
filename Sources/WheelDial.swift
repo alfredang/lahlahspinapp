@@ -4,7 +4,7 @@ import SwiftUI
 /// Local angles are measured clockwise from the top (12 o'clock).
 struct WheelDial: View {
     let labels: [String]
-    let colorFor: (Int) -> Color
+    let segmentFor: (Int) -> Theme.Segment
 
     var body: some View {
         GeometryReader { geo in
@@ -26,17 +26,23 @@ struct WheelDial: View {
                         path.addArc(center: center, radius: radius,
                                     startAngle: start, endAngle: end, clockwise: false)
                         path.closeSubpath()
-                        ctx.fill(path, with: .color(colorFor(i)))
+                        ctx.fill(path, with: .color(segmentFor(i).fill))
+                        ctx.stroke(path, with: .color(Theme.background), lineWidth: 1.5)
                     }
-                    // Pegs on the rim: these click past the pointer.
+                    // Rim, with the pegs that click past the pointer.
+                    let band = radius * 0.09
+                    ctx.stroke(Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius,
+                                                      width: side, height: side)
+                                        .insetBy(dx: band / 2, dy: band / 2)),
+                               with: .color(Theme.rim), lineWidth: band)
                     let pegs = SpinMotion.pegCount(labels: n)
                     let size = radius * 0.045
                     for k in 0..<pegs {
                         let angle = (Double(k) * 360 / Double(pegs) - 90) * .pi / 180
-                        let spot = CGPoint(x: center.x + CGFloat(cos(angle)) * (radius - 6 - size),
-                                           y: center.y + CGFloat(sin(angle)) * (radius - 6 - size))
+                        let spot = CGPoint(x: center.x + CGFloat(cos(angle)) * (radius - band / 2),
+                                           y: center.y + CGFloat(sin(angle)) * (radius - band / 2))
                         let peg = CGRect(x: spot.x - size / 2, y: spot.y - size / 2, width: size, height: size)
-                        ctx.fill(Path(ellipseIn: peg), with: .color(.white))
+                        ctx.fill(Path(ellipseIn: peg), with: .color(Theme.peg))
                     }
                 }
 
@@ -46,22 +52,18 @@ struct WheelDial: View {
                     Text(labels.indices.contains(i) ? labels[i] : "")
                         .font(.system(size: labelFontSize(n: n, radius: radius),
                                       weight: .bold, design: .rounded))
-                        .foregroundStyle(.white)
-                        .shadow(color: .black.opacity(0.35), radius: 1, y: 1)
+                        .foregroundStyle(segmentFor(i).text)
                         .lineLimit(1)
                         .minimumScaleFactor(0.4)
-                        .frame(width: radius * 0.56, alignment: .trailing)
+                        .frame(width: radius * 0.49, alignment: .trailing)
                         .rotationEffect(.degrees(mid - 90))      // text reads outward
-                        // Between the centre button and the pegs.
-                        .position(x: center.x + CGFloat(cos((mid - 90) * .pi / 180)) * radius * 0.59,
-                                  y: center.y + CGFloat(sin((mid - 90) * .pi / 180)) * radius * 0.59)
+                        // Between the center button and the tip of the pointer.
+                        .position(x: center.x + CGFloat(cos((mid - 90) * .pi / 180)) * radius * 0.555,
+                                  y: center.y + CGFloat(sin((mid - 90) * .pi / 180)) * radius * 0.555)
                 }
             }
             .frame(width: side, height: side)
             .clipShape(Circle())
-            .overlay(Circle().stroke(.white.opacity(0.9), lineWidth: 6))
-            .overlay(Circle().stroke(.black.opacity(0.12), lineWidth: 1).padding(3))
-            .shadow(color: .black.opacity(0.45), radius: 18, y: 10)
             .position(x: geo.size.width / 2, y: geo.size.height / 2)
         }
     }

@@ -27,55 +27,56 @@ private struct PushButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         let isDown = configuration.isPressed || isHeldDown
-        let cap = diameter * 0.76
-        let depth = diameter * 0.085          // how far the cap stands out of the ring
-        let sink = isDown ? depth * 0.85 : 0
+        let ring = diameter * 0.84      // inside edge of the metal ring
+        let cap = diameter * 0.79
+        let face = cap * 0.90
 
+        // Every layer shares one center, the wheel's. Light and size give the depth: the cap is
+        // nearer, so larger, when it is up, and shrinks into the ring when it is pressed.
         ZStack {
-            // Metal ring, lit from above.
+            // Metal ring: the outside bevel catches the light at the top, the inside at the bottom.
             Circle()
                 .fill(LinearGradient(colors: Theme.buttonRing, startPoint: .top, endPoint: .bottom))
-                .shadow(color: .black.opacity(0.45), radius: diameter * 0.07, y: diameter * 0.05)
+                .shadow(color: .black.opacity(0.45), radius: diameter * 0.07)
             Circle()
-                .strokeBorder(.white.opacity(0.9), lineWidth: 1)
+                .fill(LinearGradient(colors: Theme.buttonRing.reversed(), startPoint: .top, endPoint: .bottom))
+                .frame(width: diameter * 0.91, height: diameter * 0.91)
             // The well the cap moves in.
             Circle()
-                .fill(LinearGradient(colors: Theme.buttonWell, startPoint: .top, endPoint: .bottom))
-                .frame(width: cap * 1.09, height: cap * 1.09)
+                .fill(Theme.buttonWell)
+                .frame(width: ring, height: ring)
 
-            // Side of the cap: stays put, and shows less as the top sinks.
-            Circle()
-                .fill(isEnabled ? Theme.buttonSide : Theme.buttonOffSide)
-                .frame(width: cap, height: cap)
-                .offset(y: depth / 2)
-
-            // Top of the cap.
-            Circle()
-                .fill(RadialGradient(colors: isEnabled ? Theme.buttonTop : Theme.buttonOffTop,
-                                     center: UnitPoint(x: 0.5, y: 0.2),
-                                     startRadius: 0, endRadius: cap * 0.85))
-                .overlay(
-                    Circle().strokeBorder(
-                        LinearGradient(colors: [.white.opacity(0.75), .white.opacity(0.05)],
-                                       startPoint: .top, endPoint: .bottom),
-                        lineWidth: max(1.5, diameter * 0.018))
-                )
-                .overlay(alignment: .top) {
-                    // Gloss.
-                    Ellipse()
-                        .fill(LinearGradient(colors: [.white.opacity(isDown ? 0.25 : 0.55), .white.opacity(0)],
-                                             startPoint: .top, endPoint: .bottom))
-                        .frame(width: cap * 0.66, height: cap * 0.36)
-                        .offset(y: cap * 0.06)
-                }
-                .overlay(
-                    configuration.label
-                        .foregroundStyle(.white.opacity(isEnabled ? 1 : 0.6))
-                        .shadow(color: .black.opacity(0.4), radius: 1, y: 1.5)
-                )
-                .overlay(Circle().fill(.black.opacity(isDown ? 0.14 : 0)))
-                .frame(width: cap, height: cap)
-                .offset(y: -depth / 2 + sink)
+            ZStack {
+                // Side of the cap, an even band all the way round.
+                Circle()
+                    .fill(isEnabled ? Theme.buttonSide : Theme.buttonOffSide)
+                    .frame(width: cap, height: cap)
+                // Domed face.
+                Circle()
+                    .fill(LinearGradient(colors: isEnabled ? Theme.buttonTop : Theme.buttonOffTop,
+                                         startPoint: .top, endPoint: .bottom))
+                    .overlay(
+                        Circle().strokeBorder(
+                            LinearGradient(colors: [.white.opacity(0.8), .white.opacity(0.15)],
+                                           startPoint: .top, endPoint: .bottom),
+                            lineWidth: max(1.5, diameter * 0.018))
+                    )
+                    .overlay(alignment: .top) {
+                        // Gloss.
+                        Ellipse()
+                            .fill(LinearGradient(colors: [.white.opacity(isDown ? 0.2 : 0.6), .white.opacity(0)],
+                                                 startPoint: .top, endPoint: .bottom))
+                            .frame(width: face * 0.70, height: face * 0.38)
+                            .offset(y: face * 0.05)
+                    }
+                    .frame(width: face, height: face)
+                configuration.label
+                    .foregroundStyle(Theme.onEmber.opacity(isEnabled ? 1 : 0.45))
+                Circle()
+                    .fill(.black.opacity(isDown ? 0.18 : 0))
+                    .frame(width: cap, height: cap)
+            }
+            .scaleEffect(isDown ? 0.91 : 1)
         }
         .frame(width: diameter, height: diameter)
         .contentShape(Circle())

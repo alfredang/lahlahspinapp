@@ -29,6 +29,7 @@ struct FeedbackView: View {
                             .foregroundStyle(Theme.ink)
                             .padding(.vertical, 12).padding(.horizontal, 14)
                             .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.cardStroke, lineWidth: 1))
                     }
 
                     VStack(alignment: .leading, spacing: 8) {
@@ -46,15 +47,16 @@ struct FeedbackView: View {
                         }
                         .padding(.vertical, 6).padding(.horizontal, 8)
                         .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
+                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.cardStroke, lineWidth: 1))
                     }
 
                     Button(action: send) {
                         Label("Send via WhatsApp", systemImage: "paperplane.fill")
                             .font(.headline)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Theme.onEmber)
                             .frame(maxWidth: .infinity)
                             .frame(height: 54)
-                            .background(Theme.primary, in: Capsule())
+                            .background(Theme.ember, in: Capsule())
                     }
                     .disabled(!canSend)
                     .opacity(canSend ? 1 : 0.5)
