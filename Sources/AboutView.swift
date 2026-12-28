@@ -2,6 +2,8 @@ import SwiftUI
 
 struct AboutView: View {
     private let developerURL = URL(string: "https://www.tertiaryinfotech.com")!
+    private let privacyURL = URL(string: "https://www.tertiaryinfotech.com/privacy")!
+    private let termsURL = URL(string: "https://www.tertiaryinfotech.com/terms")!
 
     private var versionString: String {
         let i = Bundle.main.infoDictionary
@@ -25,11 +27,11 @@ struct AboutView: View {
                             Image(systemName: "circle.hexagongrid.fill")
                                 .font(.system(size: 34))
                                 .foregroundStyle(Theme.highlight)
-                            Text("Spin Wheel Fun")
+                            Text("LahLah Spin")
                                 .font(.title3.bold())
                                 .foregroundStyle(Theme.ink)
                         }
-                        Text("A colorful fortune wheel for making fun, random decisions. Add up to 20 choices, press the big SPIN button, and let the wheel pick a winner — with a spinning sound, celebration music, and balloons.")
+                        Text("A colorful fortune wheel for making fun, random decisions. Add up to 20 choices, press the big SPIN button, and let the wheel pick a winner — with a spinning sound, celebration music, and balloons. After a spin you can remove the winner so the next spin picks someone else.")
                             .foregroundStyle(Theme.mutedInk)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -46,6 +48,18 @@ struct AboutView: View {
                         Divider().overlay(Theme.cardStroke)
                         Link(destination: developerURL) {
                             Label("tertiaryinfotech.com", systemImage: "globe")
+                                .foregroundStyle(Theme.highlight)
+                        }
+                        .padding(.vertical, 14)
+                        Divider().overlay(Theme.cardStroke)
+                        Link(destination: privacyURL) {
+                            Label("Privacy Policy", systemImage: "hand.raised.fill")
+                                .foregroundStyle(Theme.highlight)
+                        }
+                        .padding(.vertical, 14)
+                        Divider().overlay(Theme.cardStroke)
+                        Link(destination: termsURL) {
+                            Label("Terms of Use", systemImage: "doc.text.fill")
                                 .foregroundStyle(Theme.highlight)
                         }
                         .padding(.vertical, 14)
@@ -66,6 +80,8 @@ struct AboutView: View {
                     .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
                 }
                 .padding(22)
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity)
             }
         }
     }

@@ -60,6 +60,8 @@ struct FeedbackView: View {
                     .opacity(canSend ? 1 : 0.5)
                 }
                 .padding(22)
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity)
             }
         }
     }

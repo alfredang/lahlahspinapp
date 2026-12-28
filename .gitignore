@@ -22,3 +22,7 @@ SpinningWheel.xcodeproj/
 # Swift Package Manager
 .swiftpm/
 .build/
+
+# Device builds and scratch browser captures
+build-device/
+.playwright-mcp/

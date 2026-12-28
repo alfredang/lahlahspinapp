@@ -1,0 +1,48 @@
+import XCTest
+
+/// After a spin the winner can be taken off the wheel, and put back later.
+final class RemoveWinnerUITests: XCTestCase {
+    private func launch(demoWin: Bool) -> XCUIApplication {
+        let app = XCUIApplication()
+        // The argument domain overrides saved settings, so every run starts from the same wheel.
+        app.launchArguments = ["-wheel.labels", "(Ann, Ben, Cat)", "-wheel.removedLabels", "()",
+                               "-wheel.soundEnabled", "NO", "-wheel.musicEnabled", "NO"]
+        if demoWin { app.launchEnvironment["SCREENSHOT_DEMO"] = "win" }
+        app.launch()
+        return app
+    }
+
+    func testRemoveWinnerThenRestore() {
+        let app = launch(demoWin: true)
+        let remove = app.buttons["removeWinnerButton"]
+        XCTAssertTrue(remove.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["3/20"].exists)
+
+        remove.tap()
+        XCTAssertTrue(app.staticTexts["2/20"].waitForExistence(timeout: 5))
+        XCTAssertFalse(remove.exists)
+        let restore = app.buttons["restoreRemovedButton"]
+        XCTAssertTrue(restore.exists)
+
+        restore.tap()
+        XCTAssertTrue(app.staticTexts["3/20"].waitForExistence(timeout: 5))
+        XCTAssertFalse(restore.exists)
+    }
+
+    func testRealSpinOffersRemoval() {
+        let app = launch(demoWin: false)
+        XCTAssertFalse(app.buttons["removeWinnerButton"].exists)
+        app.buttons["Spin the wheel"].tap()
+        let remove = app.buttons["removeWinnerButton"]
+        XCTAssertTrue(remove.waitForExistence(timeout: 15))
+        remove.tap()
+        XCTAssertTrue(app.staticTexts["2/20"].waitForExistence(timeout: 5))
+        // Two choices left: the wheel can still spin.
+        XCTAssertTrue(app.buttons["Spin the wheel"].isEnabled)
+    }
+
+    func testAppNameShown() {
+        let app = launch(demoWin: false)
+        XCTAssertTrue(app.staticTexts["LahLah Spin"].waitForExistence(timeout: 10))
+    }
+}

@@ -6,6 +6,8 @@ struct WheelView: View {
     @State private var rotation: Double = 0
     @State private var isSpinning = false
     @State private var winner: String?
+    @State private var winnerIndex: Int?
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var showCelebration = false
     @State private var showEditor = false
 
@@ -28,6 +30,8 @@ struct WheelView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 30)
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity)
             }
 
             if showCelebration {
@@ -44,6 +48,7 @@ struct WheelView: View {
             if ProcessInfo.processInfo.environment["SCREENSHOT_DEMO"] == "win",
                let first = store.labels.first {
                 winner = first
+                winnerIndex = 0
                 showCelebration = true
             }
         }
@@ -53,7 +58,7 @@ struct WheelView: View {
 
     private var header: some View {
         VStack(spacing: 4) {
-            Text("Spin Wheel Fun")
+            Text("LahLah Spin")
                 .font(.system(size: 30, weight: .heavy, design: .rounded))
                 .foregroundStyle(Theme.ink)
             Text("Add your choices, then give it a spin!")
@@ -83,7 +88,7 @@ struct WheelView: View {
     }
 
     private var wheelSize: CGFloat {
-        min(UIScreen.main.bounds.width - 64, 360)
+        min(UIScreen.main.bounds.width - 64, sizeClass == .regular ? 460 : 360)
     }
 
     private var resultBanner: some View {
@@ -97,12 +102,26 @@ struct WheelView: View {
                         .font(.system(size: 26, weight: .heavy, design: .rounded))
                         .foregroundStyle(Theme.ink)
                         .multilineTextAlignment(.center)
+                    if !isSpinning {
+                        Button(action: removeWinner) {
+                            Label("Remove winner for next spin", systemImage: "person.fill.xmark")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(Theme.ink)
+                                .padding(.vertical, 10)
+                                .padding(.horizontal, 16)
+                                .background(Theme.card, in: Capsule())
+                                .overlay(Capsule().stroke(Theme.cardStroke, lineWidth: 1))
+                        }
+                        .padding(.top, 6)
+                        .accessibilityIdentifier("removeWinnerButton")
+                        .accessibilityHint("Takes this choice off the wheel. You can restore it later.")
+                    }
                 }
                 .frame(maxWidth: .infinity)
                 .appCard(padding: 18)
                 .transition(.scale.combined(with: .opacity))
             } else {
-                Text("Press SPIN to pick a winner")
+                Text(store.canSpin ? "Press SPIN to pick a winner" : "Add at least 2 choices to spin")
                     .font(.subheadline)
                     .foregroundStyle(Theme.mutedInk)
                     .frame(maxWidth: .infinity)
@@ -146,6 +165,23 @@ struct WheelView: View {
                 .foregroundStyle(Theme.ink)
                 .padding(.vertical, 14)
             }
+            if !store.removedLabels.isEmpty {
+                Divider().overlay(Theme.cardStroke)
+                Button {
+                    withAnimation { store.restoreRemoved() }
+                } label: {
+                    HStack {
+                        Label("Restore removed winners", systemImage: "arrow.uturn.backward.circle.fill")
+                            .font(.body.weight(.semibold))
+                        Spacer()
+                        Text("\(store.removedLabels.count)")
+                            .foregroundStyle(Theme.mutedInk)
+                    }
+                    .foregroundStyle(Theme.ink)
+                    .padding(.vertical, 14)
+                }
+                .accessibilityIdentifier("restoreRemovedButton")
+            }
             Divider().overlay(Theme.cardStroke)
             Toggle(isOn: $store.soundEnabled) {
                 Label("Spinning sound", systemImage: "speaker.wave.2.fill")
@@ -173,6 +209,7 @@ struct WheelView: View {
         guard !isSpinning, store.canSpin else { return }
         withAnimation(.easeOut(duration: 0.2)) {
             winner = nil
+            winnerIndex = nil
             showCelebration = false
         }
         isSpinning = true
@@ -209,6 +246,7 @@ struct WheelView: View {
         let result = store.labels.indices.contains(winnerIndex) ? store.labels[winnerIndex] : nil
         withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
             winner = result
+            self.winnerIndex = result == nil ? nil : winnerIndex
             showCelebration = true
         }
         SoundManager.shared.celebrate()
@@ -217,6 +255,19 @@ struct WheelView: View {
         // Auto-hide the celebration overlay after it plays.
         DispatchQueue.main.asyncAfter(deadline: .now() + 3.4) {
             withAnimation(.easeOut(duration: 0.6)) { showCelebration = false }
+        }
+    }
+}
+
+extension WheelView {
+    /// Takes the winner off the wheel so the next spin picks someone else.
+    fileprivate func removeWinner() {
+        guard let winner, !isSpinning else { return }
+        withAnimation(.easeOut(duration: 0.25)) {
+            store.removeWinner(winner, at: winnerIndex)
+            self.winner = nil
+            winnerIndex = nil
+            showCelebration = false
         }
     }
 }
