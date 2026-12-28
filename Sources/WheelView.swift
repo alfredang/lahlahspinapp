@@ -24,8 +24,6 @@ struct WheelView: View {
 
                     resultBanner
 
-                    spinButton
-
                     settingsCard
                 }
                 .padding(.horizontal, 20)
@@ -49,6 +47,7 @@ struct WheelView: View {
                let first = store.labels.first {
                 winner = first
                 winnerIndex = 0
+                rotation = -180 / Double(store.labels.count)   // the winner sits under the pointer
                 showCelebration = true
             }
         }
@@ -74,6 +73,11 @@ struct WheelView: View {
         ZStack(alignment: .top) {
             WheelDial(labels: store.labels, colorFor: store.color(for:))
                 .rotationEffect(.degrees(rotation))
+                .overlay {
+                    // Outside the rotation, so the button stays upright while the wheel turns.
+                    SpinButton(diameter: wheelSize * 0.28, isSpinning: isSpinning,
+                               isEnabled: store.canSpin, action: spin)
+                }
 
             // Pointer at top center, pointing down into the wheel.
             Pointer()
@@ -95,7 +99,7 @@ struct WheelView: View {
         Group {
             if let winner {
                 VStack(spacing: 6) {
-                    Text(isSpinning ? "Spinning…" : "🎉 Winner 🎉")
+                    Text("🎉 Winner 🎉")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(Theme.mutedInk)
                     Text(winner)
@@ -121,7 +125,7 @@ struct WheelView: View {
                 .appCard(padding: 18)
                 .transition(.scale.combined(with: .opacity))
             } else {
-                Text(store.canSpin ? "Press SPIN to pick a winner" : "Add at least 2 choices to spin")
+                Text(hint)
                     .font(.subheadline)
                     .foregroundStyle(Theme.mutedInk)
                     .frame(maxWidth: .infinity)
@@ -130,23 +134,9 @@ struct WheelView: View {
         }
     }
 
-    private var spinButton: some View {
-        Button(action: spin) {
-            Text(isSpinning ? "Spinning…" : "SPIN")
-                .font(.system(size: 28, weight: .heavy, design: .rounded))
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .frame(height: 72)
-                .background(
-                    LinearGradient(colors: [Theme.secondary, Theme.primary],
-                                   startPoint: .leading, endPoint: .trailing),
-                    in: Capsule()
-                )
-                .shadow(color: Theme.primary.opacity(0.6), radius: 14, y: 8)
-        }
-        .disabled(isSpinning || !store.canSpin)
-        .opacity(store.canSpin ? 1 : 0.5)
-        .accessibilityLabel("Spin the wheel")
+    private var hint: String {
+        if isSpinning { return "Spinning…" }
+        return store.canSpin ? "Press the center button to spin" : "Add at least 2 choices to spin"
     }
 
     private var settingsCard: some View {
@@ -223,19 +213,25 @@ struct WheelView: View {
         let desiredResidue = ((-centerAngle).truncatingRemainder(dividingBy: 360) + 360)
             .truncatingRemainder(dividingBy: 360)
 
-        let fullTurns = 6.0
-        var target = rotation + fullTurns * 360
+        let start = rotation
+        var target = start + SpinMotion.fullTurns * 360
         let currentResidue = (target.truncatingRemainder(dividingBy: 360) + 360)
             .truncatingRemainder(dividingBy: 360)
         var delta = desiredResidue - currentResidue
         if delta < 0 { delta += 360 }
         target += delta
 
-        if store.soundEnabled { SoundManager.shared.startSpin() }
+        SoundManager.shared.press()
+        if store.soundEnabled {
+            let pegs = SpinMotion.pegCount(labels: n)
+            SoundManager.shared.startSpin(tickTimes: SpinMotion.tickTimes(from: start, to: target, pegs: pegs))
+        }
 
-        withAnimation(.easeOut(duration: 4.3)) {
-            rotation = target
-        } completion: {
+        withAnimation(SpinMotion.animation) { rotation = target }
+        // Timed rather than withAnimation's completion: the button's press animation starts in the
+        // same update and made that fire at once, announcing the winner while the wheel still turned.
+        Task {
+            try? await Task.sleep(for: .seconds(SpinMotion.duration))
             finishSpin(winnerIndex: winnerIndex)
         }
     }
@@ -243,6 +239,7 @@ struct WheelView: View {
     private func finishSpin(winnerIndex: Int) {
         isSpinning = false
         SoundManager.shared.stopSpin()
+        if store.soundEnabled { SoundManager.shared.playStop() }
         let result = store.labels.indices.contains(winnerIndex) ? store.labels[winnerIndex] : nil
         withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
             winner = result

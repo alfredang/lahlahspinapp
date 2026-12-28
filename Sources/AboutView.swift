@@ -31,7 +31,7 @@ struct AboutView: View {
                                 .font(.title3.bold())
                                 .foregroundStyle(Theme.ink)
                         }
-                        Text("A colorful fortune wheel for making fun, random decisions. Add up to 20 choices, press the big SPIN button, and let the wheel pick a winner — with a spinning sound, celebration music, and balloons. After a spin you can remove the winner so the next spin picks someone else.")
+                        Text("A colorful fortune wheel for making fun, random decisions. Add up to 20 choices, press the button in the middle of the wheel, and let it pick a winner — with the click of a real prize wheel, celebration music, and balloons. After a spin you can remove the winner so the next spin picks someone else.")
                             .foregroundStyle(Theme.mutedInk)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

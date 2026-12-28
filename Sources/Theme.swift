@@ -35,6 +35,14 @@ enum Theme {
         Color(red: 1.00, green: 0.45, blue: 0.72), // pink
     ]
 
+    /// The 3D push button in the middle of the wheel.
+    static let buttonRing = [Color(white: 1.0), Color(white: 0.70)]
+    static let buttonWell = [Color(white: 0.16), Color(white: 0.42)]
+    static let buttonTop = [Color(red: 1.00, green: 0.52, blue: 0.70), Color(red: 0.93, green: 0.16, blue: 0.44)]
+    static let buttonSide = Color(red: 0.56, green: 0.05, blue: 0.25)
+    static let buttonOffTop = [Color(white: 0.68), Color(white: 0.50)]
+    static let buttonOffSide = Color(white: 0.32)
+
     /// App background gradient.
     static var background: LinearGradient {
         LinearGradient(colors: [bgTop, bgBottom],

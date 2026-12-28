@@ -28,6 +28,16 @@ struct WheelDial: View {
                         path.closeSubpath()
                         ctx.fill(path, with: .color(colorFor(i)))
                     }
+                    // Pegs on the rim: these click past the pointer.
+                    let pegs = SpinMotion.pegCount(labels: n)
+                    let size = radius * 0.045
+                    for k in 0..<pegs {
+                        let angle = (Double(k) * 360 / Double(pegs) - 90) * .pi / 180
+                        let spot = CGPoint(x: center.x + CGFloat(cos(angle)) * (radius - 6 - size),
+                                           y: center.y + CGFloat(sin(angle)) * (radius - 6 - size))
+                        let peg = CGRect(x: spot.x - size / 2, y: spot.y - size / 2, width: size, height: size)
+                        ctx.fill(Path(ellipseIn: peg), with: .color(.white))
+                    }
                 }
 
                 // Labels, rotated to sit along each segment.
@@ -40,24 +50,17 @@ struct WheelDial: View {
                         .shadow(color: .black.opacity(0.35), radius: 1, y: 1)
                         .lineLimit(1)
                         .minimumScaleFactor(0.4)
-                        .frame(width: radius * 0.78, alignment: .trailing)
+                        .frame(width: radius * 0.56, alignment: .trailing)
                         .rotationEffect(.degrees(mid - 90))      // text reads outward
-                        .position(x: center.x + CGFloat(cos((mid - 90) * .pi / 180)) * radius * 0.52,
-                                  y: center.y + CGFloat(sin((mid - 90) * .pi / 180)) * radius * 0.52)
+                        // Between the centre button and the pegs.
+                        .position(x: center.x + CGFloat(cos((mid - 90) * .pi / 180)) * radius * 0.59,
+                                  y: center.y + CGFloat(sin((mid - 90) * .pi / 180)) * radius * 0.59)
                 }
             }
             .frame(width: side, height: side)
             .clipShape(Circle())
             .overlay(Circle().stroke(.white.opacity(0.9), lineWidth: 6))
             .overlay(Circle().stroke(.black.opacity(0.12), lineWidth: 1).padding(3))
-            // Center hub — lives in the wheel's own coordinate space so it is always centered.
-            .overlay(
-                Circle()
-                    .fill(.white)
-                    .frame(width: side * 0.16, height: side * 0.16)
-                    .overlay(Circle().fill(Theme.primary).frame(width: side * 0.085, height: side * 0.085))
-                    .shadow(color: .black.opacity(0.3), radius: 4, y: 2)
-            )
             .shadow(color: .black.opacity(0.45), radius: 18, y: 10)
             .position(x: geo.size.width / 2, y: geo.size.height / 2)
         }

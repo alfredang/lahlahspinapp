@@ -41,6 +41,29 @@ final class RemoveWinnerUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Spin the wheel"].isEnabled)
     }
 
+    /// The only way to spin is the button in the middle of the wheel.
+    func testCenterButtonSpins() {
+        let app = launch(demoWin: false)
+        XCTAssertTrue(app.staticTexts["Press the center button to spin"].waitForExistence(timeout: 10))
+        let spin = app.buttons["spinButton"]
+        XCTAssertEqual(app.buttons.matching(identifier: "spinButton").count, 1)
+        XCTAssertEqual(spin.frame.midX, app.windows.firstMatch.frame.midX, accuracy: 2)
+        XCTAssertGreaterThanOrEqual(spin.frame.width, 44)
+
+        let pressed = Date()
+        spin.tap()
+        XCTAssertTrue(app.staticTexts["Spinning…"].waitForExistence(timeout: 2))
+        XCTAssertFalse(spin.isEnabled)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "spinning"
+        shot.lifetime = .keepAlways
+        add(shot)
+        XCTAssertTrue(app.buttons["removeWinnerButton"].waitForExistence(timeout: 15))
+        // The winner may only be announced once the wheel has stopped.
+        XCTAssertGreaterThan(Date().timeIntervalSince(pressed), 4.9)
+        XCTAssertTrue(spin.isEnabled)
+    }
+
     func testAppNameShown() {
         let app = launch(demoWin: false)
         XCTAssertTrue(app.staticTexts["LahLah Spin"].waitForExistence(timeout: 10))

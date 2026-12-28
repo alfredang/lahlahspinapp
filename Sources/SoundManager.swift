@@ -1,38 +1,54 @@
 import AVFoundation
 import UIKit
 
-/// Plays the looping spin "whirr" while the wheel turns and a celebration jingle on the win.
+/// Plays the clicks of the turning wheel, the knock and bell as it stops, and a jingle on the win.
 @MainActor
 final class SoundManager {
     static let shared = SoundManager()
 
     private var spinPlayer: AVAudioPlayer?
+    private var stopPlayer: AVAudioPlayer?
     private var winPlayer: AVAudioPlayer?
+
+    private let tick = SoundManager.samples(named: "tick")
+    private let whoosh = SoundManager.samples(named: "whoosh")
 
     private init() {
         try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default, options: [.mixWithOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
-        spinPlayer = makePlayer(named: "spin", ext: "wav", loops: -1)
-        winPlayer = makePlayer(named: "win", ext: "wav", loops: 0)
+        stopPlayer = makePlayer(named: "stop")
+        winPlayer = makePlayer(named: "win")
     }
 
-    private func makePlayer(named: String, ext: String, loops: Int) -> AVAudioPlayer? {
-        guard let url = Bundle.main.url(forResource: named, withExtension: ext) else { return nil }
+    private static func samples(named: String) -> [Int16] {
+        guard let url = Bundle.main.url(forResource: named, withExtension: "wav"),
+              let data = try? Data(contentsOf: url) else { return [] }
+        return SpinTrack.samples(fromWAV: data)
+    }
+
+    private func makePlayer(named: String) -> AVAudioPlayer? {
+        guard let url = Bundle.main.url(forResource: named, withExtension: "wav") else { return nil }
         let player = try? AVAudioPlayer(contentsOf: url)
-        player?.numberOfLoops = loops
         player?.prepareToPlay()
         return player
     }
 
-    func startSpin() {
-        guard let p = spinPlayer else { return }
-        p.currentTime = 0
-        p.volume = 0.8
-        p.play()
+    /// Plays one spin, with a click at each of the given times.
+    func startSpin(tickTimes: [Double]) {
+        let track = SpinTrack.mix(tick: tick, whoosh: whoosh, tickTimes: tickTimes)
+        spinPlayer = try? AVAudioPlayer(data: SpinTrack.wav(from: track))
+        spinPlayer?.play()
     }
 
     func stopSpin() {
         spinPlayer?.stop()
+        spinPlayer = nil
+    }
+
+    func playStop() {
+        guard let p = stopPlayer else { return }
+        p.currentTime = 0
+        p.play()
     }
 
     func playWin() {
@@ -44,9 +60,8 @@ final class SoundManager {
 
     // MARK: - Haptics
 
-    func tick() {
-        let gen = UIImpactFeedbackGenerator(style: .light)
-        gen.impactOccurred(intensity: 0.6)
+    func press() {
+        UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
     }
 
     func celebrate() {

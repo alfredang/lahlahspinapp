@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
-"""Generate the app's two sound effects as 16-bit PCM WAV files (no deps).
+"""Generate the app's sound effects as 16-bit PCM WAV files (no deps).
 
-  spin.wav  — a seamless-looping mechanical "tick/whirr" for while the wheel turns.
-  win.wav   — a cheerful celebration jingle (ascending arpeggio + final chord).
+  tick.wav   - one wooden click, played each time a peg passes the pointer.
+  whoosh.wav - a one second seamless loop of soft air, faded with the wheel's speed.
+  stop.wav   - a soft knock and a small bell, played when the wheel comes to rest.
+  win.wav    - a cheerful celebration jingle (ascending arpeggio + final chord).
+
+The apps mix tick.wav and whoosh.wav into one track per spin (SpinTrack), so the clicks
+slow down exactly with the wheel. Both apps use the same four files.
 """
 import math
+import random
 import struct
 import wave
 import sys
@@ -27,29 +33,50 @@ def write_wav(path, samples):
     print('wrote', path, '(%.2fs)' % (len(samples) / SR))
 
 
-def make_spin(path):
-    """A 1.0s loop of evenly spaced ticks over a soft whirr; loops seamlessly."""
-    dur = 1.0
-    n = int(SR * dur)
-    ticks = 14                      # clicks per loop
-    samples = [0.0] * n
-    for i in range(n):
+def make_tick(path):
+    """A 50 ms woodblock click: three damped partials and a tiny burst of noise."""
+    rng = random.Random(7)
+    samples = []
+    for i in range(int(SR * 0.05)):
         t = i / SR
-        # soft low whirr
-        whirr = 0.10 * math.sin(2 * math.pi * 180 * t)
-        whirr += 0.06 * math.sin(2 * math.pi * 270 * t)
-        samples[i] = whirr
-    # add short percussive ticks
-    spacing = n / ticks
-    for k in range(ticks):
-        start = int(k * spacing)
-        click_len = int(0.012 * SR)
-        for j in range(click_len):
-            idx = (start + j) % n
-            env = math.exp(-j / (0.0025 * SR))
-            tone = math.sin(2 * math.pi * 1600 * (j / SR))
-            samples[idx] += 0.5 * env * tone
+        s = 0.60 * math.sin(2 * math.pi * 920 * t) * math.exp(-t / 0.009)
+        s += 0.30 * math.sin(2 * math.pi * 2310 * t) * math.exp(-t / 0.004)
+        s += 0.12 * math.sin(2 * math.pi * 4150 * t) * math.exp(-t / 0.002)
+        s += 0.18 * rng.uniform(-1, 1) * math.exp(-t / 0.0012)
+        samples.append(s * min(1.0, t / 0.0004))
     write_wav(path, samples)
+
+
+def make_whoosh(path):
+    """Band-limited noise built from whole-number frequencies, so one second loops seamlessly."""
+    rng = random.Random(11)
+    n = SR
+    samples = [0.0] * n
+    for _ in range(160):
+        f = int(rng.triangular(120, 1400, 320))
+        phase = rng.uniform(0, 2 * math.pi)
+        step = 2 * math.pi * f / SR
+        level = 1.0 / math.sqrt(f)
+        for i in range(n):
+            samples[i] += level * math.sin(step * i + phase)
+    peak = max(abs(x) for x in samples)
+    write_wav(path, [0.8 * x / peak for x in samples])
+
+
+def make_stop(path):
+    """The wheel settling: a low wooden knock, then a small bell a fifth apart."""
+    buf = [0.0] * int(SR * 0.9)
+    for i in range(int(SR * 0.16)):
+        t = i / SR
+        buf[i] += 0.55 * math.sin(2 * math.pi * 210 * t) * math.exp(-t / 0.030) * min(1.0, t / 0.001)
+        buf[i] += 0.25 * math.sin(2 * math.pi * 640 * t) * math.exp(-t / 0.012)
+    mix_into(buf, int(0.03 * SR), tone(1046.50, 0.8, vol=0.22, decay=0.22))
+    mix_into(buf, int(0.09 * SR), tone(1567.98, 0.8, vol=0.18, decay=0.24))
+    fade = int(SR * 0.05)
+    buf = buf[:int(SR * 0.9)]
+    for i in range(fade):
+        buf[-1 - i] *= i / fade
+    write_wav(path, buf)
 
 
 def tone(freq, dur, vol=0.5, attack=0.005, decay=0.25):
@@ -95,5 +122,7 @@ def make_win(path):
 
 if __name__ == '__main__':
     outdir = sys.argv[1] if len(sys.argv) > 1 else '.'
-    make_spin(os.path.join(outdir, 'spin.wav'))
+    make_tick(os.path.join(outdir, 'tick.wav'))
+    make_whoosh(os.path.join(outdir, 'whoosh.wav'))
+    make_stop(os.path.join(outdir, 'stop.wav'))
     make_win(os.path.join(outdir, 'win.wav'))
